@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="doc-title">Abdo Kotainy - Portfolio</title>
@@ -101,10 +102,23 @@
         // Set log level for debugging
         setLogLevel('debug');
 
-        // Global variables provided by the Canvas environment
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfigRaw = typeof __firebase_config !== 'undefined' ? __firebase_config : '{}';
-        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyB04DF7lCC7Qub2zEnSnZ_4Sch-S6Gy0es",
+  authDomain: "abdo-kotainy.firebaseapp.com",
+  projectId: "abdo-kotainy",
+  storageBucket: "abdo-kotainy.firebasestorage.app",
+  messagingSenderId: "904945342258",
+  appId: "1:904945342258:web:69f733fc0a0f06aac5692b"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
         
         // Admin password
         const ADMIN_PASSWORD = "442008";
@@ -187,35 +201,17 @@
             renderProjects();
         }
 
-        // Authentication State Listener
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                userId = user.uid;
-                userDisplay.textContent = `User ID: ${userId}`;
-
-                // Real-time data listeners
-                setupAboutListener();
-                setupContactListener();
-                setupServicesListener();
-                setupPortfolioListener();
-            } else {
-                 if (initialAuthToken) {
-                    try {
-                        await signInWithCustomToken(auth, initialAuthToken);
-                    } catch (error) {
-                        console.error("Error signing in with custom token:", error);
-                        showMessage("Authentication error, using guest mode.", "bg-red-500");
-                        await signInAnonymously(auth);
-                    }
-                } else {
-                    await signInAnonymously(auth);
-                }
-            }
-        });
-
-        // Initial check for admin mode
-        window.onload = () => {
-             toggleAdminMode(isAdmin);
+       auth = getAuth(app);
+signInAnonymously(auth).then(() => {
+    userId = auth.currentUser.uid;
+    userDisplay.textContent = `User ID: ${userId}`;
+    setupAboutListener();
+    setupContactListener();
+    setupServicesListener();
+    setupPortfolioListener();
+}).catch((error) => {
+    console.error("Error signing in anonymously:", error);
+});
         };
         
 
